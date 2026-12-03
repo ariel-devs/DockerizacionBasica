@@ -139,7 +139,7 @@ function renderizar(recurso) {
           <td><code>${esc(p.codigo)}</code></td>
           <td>${esc(p.departamento)}</td>
           <td>${badgeEstado(p.estado)}</td>
-          <td>Q${Number(p.costoEnvio).toFixed(2)}</td>
+          <td>$${Number(p.costoEnvio).toFixed(2)}</td>
           <td>${esc(clienteNombre)}</td>
           <td>${esc(repNombre)}</td>
           <td class="text-end">
@@ -341,7 +341,7 @@ function tablaResultados(tipo, datos) {
   const tablas = {
     envios: d => `<table class="table table-sm table-bordered mb-0"><thead><tr>
         <th>Código</th><th>Depto</th><th>Estado</th><th>Costo</th></tr></thead><tbody>
-        ${d.map(x => `<tr><td>${esc(x.codigo)}</td><td>${esc(x.departamento)}</td><td>${badgeEstado(x.estado)}</td><td>Q${Number(x.costoEnvio).toFixed(2)}</td></tr>`).join("")}
+        ${d.map(x => `<tr><td>${esc(x.codigo)}</td><td>${esc(x.departamento)}</td><td>${badgeEstado(x.estado)}</td><td>$${Number(x.costoEnvio).toFixed(2)}</td></tr>`).join("")}
       </tbody></table>`,
     repartidores: d => `<table class="table table-sm table-bordered mb-0"><thead><tr>
         <th>Nombre</th><th>Zona</th><th>Disponible</th></tr></thead><tbody>
@@ -349,15 +349,15 @@ function tablaResultados(tipo, datos) {
       </tbody></table>`,
     pagos: d => `<table class="table table-sm table-bordered mb-0"><thead><tr>
         <th>Envio</th><th>Estado</th><th>Monto</th><th>Método</th></tr></thead><tbody>
-        ${d.map(x => `<tr><td>${esc(x.codigoEnvio)}</td><td>${esc(x.estado)}</td><td>Q${Number(x.monto).toFixed(2)}</td><td>${esc(x.metodoPago)}</td></tr>`).join("")}
+        ${d.map(x => `<tr><td>${esc(x.codigoEnvio)}</td><td>${esc(x.estado)}</td><td>$${Number(x.monto).toFixed(2)}</td><td>${esc(x.metodoPago)}</td></tr>`).join("")}
       </tbody></table>`,
     clientesTop: d => `<table class="table table-sm table-bordered mb-0"><thead><tr>
         <th>Cliente</th><th>Envíos</th><th>Costo acumulado</th></tr></thead><tbody>
-        ${d.map(x => `<tr><td>${esc(x.cliente?.nombre || "—")}</td><td>${x.cantidadEnvios}</td><td>Q${Number(x.costoAcumulado).toFixed(2)}</td></tr>`).join("")}
+        ${d.map(x => `<tr><td>${esc(x.cliente?.nombre || "—")}</td><td>${x.cantidadEnvios}</td><td>$${Number(x.costoAcumulado).toFixed(2)}</td></tr>`).join("")}
       </tbody></table>`,
     repartidoresTop: d => `<table class="table table-sm table-bordered mb-0"><thead><tr>
         <th>Repartidor</th><th>Entregas</th><th>Costo total</th></tr></thead><tbody>
-        ${d.map(x => `<tr><td>${esc(x.repartidor?.nombre || "—")}</td><td>${x.entregasRealizadas}</td><td>Q${Number(x.costoTotal).toFixed(2)}</td></tr>`).join("")}
+        ${d.map(x => `<tr><td>${esc(x.repartidor?.nombre || "—")}</td><td>${x.entregasRealizadas}</td><td>$${Number(x.costoTotal).toFixed(2)}</td></tr>`).join("")}
       </tbody></table>`
   };
   return tablas[tipo] ? tablas[tipo](datos) : `<pre class="small mb-0">${esc(JSON.stringify(datos, null, 2))}</pre>`;
