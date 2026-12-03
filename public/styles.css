@@ -19,3 +19,41 @@ pre {
 .nav-link.active {
     font-weight: 600;
 }
+
+/* Fila en edición */
+tr.table-warning {
+    transition: background-color .2s ease;
+}
+
+/* Toasts un poco más anchos */
+.toast {
+    min-width: 260px;
+}
+
+/* Scroll horizontal bonito en tablas de búsqueda */
+#out1,
+#out2,
+#out3,
+#out4,
+#out5 {
+    max-height: 260px;
+    overflow: auto;
+}
+
+/* Inputs numéricos sin flechas (opcional) */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* Selects un poco más altos para que se lean bien */
+#envios-cliente,
+#envios-repartidor {
+    min-height: 38px;
+}
+
+/* Que los badges no se vean apretados */
+.badge {
+    font-weight: 500;
+}

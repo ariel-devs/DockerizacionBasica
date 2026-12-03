@@ -43,21 +43,38 @@ const validarId = (id, res) => {
 };
 
 /* ============================================================
-   CRUD #1 — ENVIOS
+   CRUD #1 — ENVIOS (con lookup de cliente y repartidor)
    ============================================================ */
+const helperToObjectId = v => {
+  if (!v) return null;
+  return ObjectId.isValid(v) ? new ObjectId(v) : null;
+};
+
 app.get("/api/envios", async (req, res) => {
   try {
-    res.json(await envios.find({}).toArray());
-  } catch { res.status(500).json({ error: "Error al consultar envíos" }); }
-});
-
-app.get("/api/envios/:id", async (req, res) => {
-  if (!validarId(req.params.id, res)) return;
-  try {
-    const doc = await envios.findOne({ _id: new ObjectId(req.params.id) });
-    if (!doc) return res.status(404).json({ error: "No encontrado" });
-    res.json(doc);
-  } catch { res.status(500).json({ error: "Error al consultar" }); }
+    const lista = await envios.aggregate([
+      {
+        $lookup: {
+          from: "clientes",
+          localField: "clienteId",
+          foreignField: "_id",
+          as: "cliente"
+        }
+      },
+      { $unwind: { path: "$cliente", preserveNullAndEmptyArrays: true } },
+      {
+        $lookup: {
+          from: "repartidores",
+          localField: "repartidorId",
+          foreignField: "_id",
+          as: "repartidor"
+        }
+      },
+      { $unwind: { path: "$repartidor", preserveNullAndEmptyArrays: true } },
+      { $sort: { fechaCreacion: -1 } }
+    ]).toArray();
+    res.json(lista);
+  } catch (e) { res.status(500).json({ error: "Error al consultar envíos", detalle: e.message }); }
 });
 
 app.post("/api/envios", async (req, res) => {
@@ -68,8 +85,8 @@ app.post("/api/envios", async (req, res) => {
     }
     const r = await envios.insertOne({
       codigo, departamento, estado, costoEnvio,
-      clienteId: clienteId || null,
-      repartidorId: repartidorId || null,
+      clienteId: helperToObjectId(clienteId),
+      repartidorId: helperToObjectId(repartidorId),
       fechaCreacion: new Date()
     });
     res.status(201).json(r);
@@ -82,7 +99,13 @@ app.put("/api/envios/:id", async (req, res) => {
     const { codigo, departamento, estado, costoEnvio, clienteId, repartidorId } = req.body;
     const r = await envios.updateOne(
       { _id: new ObjectId(req.params.id) },
-      { $set: { codigo, departamento, estado, costoEnvio, clienteId, repartidorId } }
+      {
+        $set: {
+          codigo, departamento, estado, costoEnvio,
+          clienteId: helperToObjectId(clienteId),
+          repartidorId: helperToObjectId(repartidorId)
+        }
+      }
     );
     res.json(r);
   } catch { res.status(500).json({ error: "Error al actualizar" }); }
